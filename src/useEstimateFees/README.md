@@ -51,7 +51,11 @@ function TransactionFee() {
   });
 
   if (isError) return <span>Error estimating fees</span>;
-  if (fetchStatus === "fetching") return <span>Estimating fees...</span>;
-  return <span>Estimated fee: {fees?.toString()} wei</span>;
+  if (fees === undefined) {
+    return (
+      <span>{fetchStatus === "fetching" ? "Estimating fees..." : "-"}</span>
+    );
+  }
+  return <span>Estimated fee: {fees.toString()} wei</span>;
 }
 ```
