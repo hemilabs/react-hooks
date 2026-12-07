@@ -20,10 +20,14 @@ import { useEstimateApproveErc20Fees } from "@hemilabs/react-hooks/useEstimateAp
 
 ## Return Value
 
-| Property | Type                  | Description                           |
-| -------- | --------------------- | ------------------------------------- |
-| fees     | `bigint \| undefined` | Estimated total fee in wei            |
-| isError  | `boolean`             | Whether there was an estimation error |
+| Property    | Type                               | Description                               |
+| ----------- | ---------------------------------- | ----------------------------------------- |
+| fees        | `bigint \| undefined`              | Estimated total fee in wei                |
+| isError     | `boolean`                          | Whether there was an estimation error     |
+| fetchStatus | `"fetching" \| "paused" \| "idle"` | Fetch status of the active fee estimation |
+
+`fetchStatus` reflects the gas-units query until gas units are defined, then
+reflects the fee query.
 
 ## Usage
 

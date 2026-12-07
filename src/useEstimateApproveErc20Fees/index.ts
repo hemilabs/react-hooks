@@ -14,7 +14,11 @@ export const useEstimateApproveErc20Fees = function ({
   spender: Address;
   token: { address: Address; chainId: Chain["id"] };
 }) {
-  const { data: gasUnits, isError } = useEstimateGas({
+  const {
+    data: gasUnits,
+    fetchStatus: gasUnitsFetchStatus,
+    isError,
+  } = useEstimateGas({
     chainId: token.chainId,
     data: encodeFunctionData({
       abi: erc20Abi,
@@ -28,6 +32,7 @@ export const useEstimateApproveErc20Fees = function ({
   return useEstimateFees({
     chainId: token.chainId,
     gasUnits,
+    gasUnitsFetchStatus,
     isGasUnitsError: isError,
   });
 };
