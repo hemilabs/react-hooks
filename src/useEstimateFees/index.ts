@@ -2,6 +2,7 @@ import {
   queryOptions,
   useQuery,
   useQueryClient,
+  type FetchStatus,
   type QueryClient,
 } from "@tanstack/react-query";
 import type { Config } from "@wagmi/core";
@@ -31,6 +32,7 @@ type EstimateFeesQueryOptionsParameters = EstimateFeesParameters & {
 };
 
 type UseEstimateFees = EstimateFeesParameters & {
+  gasUnitsFetchStatus: FetchStatus;
   isGasUnitsError?: boolean;
 };
 
@@ -115,6 +117,7 @@ export const estimateFeesQueryOptions = ({
  * @param {Object} params - Hook parameters.
  * @param {number} params.chainId - The chain ID of the target network.
  * @param {bigint | undefined} params.gasUnits - Estimated gas units for the transaction.
+ * @param {"fetching" | "paused" | "idle"} params.gasUnitsFetchStatus - Fetch status of the gas units query.
  * @param {boolean} [params.isGasUnitsError=false] - Whether there was an error in estimating gas units.
  * @param {number} [params.overEstimation=1.5] - Optional multiplier to pad the estimated fee for safety.
  * @param {bigint} [params.fallbackPriorityFee=1000000000n] - Fallback priority fee in wei to use when maxPriorityFeePerGas is unavailable or too low.
@@ -122,18 +125,24 @@ export const estimateFeesQueryOptions = ({
  * @returns {Object} Result object.
  * @returns {bigint | undefined} result.fees - Estimated total fee in wei.
  * @returns {boolean} result.isError - Indicates whether there was a gas estimation error.
+ * @returns {"fetching" | "paused" | "idle"} result.fetchStatus - Gas units fetch status until gas units are defined, then the fee query's fetch status.
  */
 export function useEstimateFees({
   chainId,
   fallbackPriorityFee = defaultFallbackPriorityFee,
   gasUnits,
+  gasUnitsFetchStatus,
   isGasUnitsError = false,
   overEstimation = defaultOverEstimation,
 }: UseEstimateFees) {
   const config = useConfig();
   const queryClient = useQueryClient();
 
-  const { data: fees, isError } = useQuery(
+  const {
+    data: fees,
+    fetchStatus,
+    isError,
+  } = useQuery(
     estimateFeesQueryOptions({
       chainId,
       config,
@@ -146,6 +155,7 @@ export function useEstimateFees({
 
   return {
     fees,
+    fetchStatus: gasUnits === undefined ? gasUnitsFetchStatus : fetchStatus,
     isError: isGasUnitsError || isError,
   };
 }
